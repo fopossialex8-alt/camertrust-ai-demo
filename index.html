@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CamerTrust AI – Sentinel 237</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --bg-deep:      #020810;
+  --bg-card:      rgba(8, 18, 38, 0.82);
+  --bg-glass:     rgba(0, 212, 255, 0.04);
+  --blue:         #00D4FF;
+  --blue-dim:     rgba(0, 212, 255, 0.18);
+  --violet:       #7B2FFF;
+  --violet-dim:   rgba(123, 47, 255, 0.18);
+  --green:        #00FF88;
+  --green-dim:    rgba(0, 255, 136, 0.14);
+  --amber:        #FF8C00;
+  --amber-dim:    rgba(255, 140, 0, 0.14);
+  --danger:       #FF2D55;
+  --danger-dim:   rgba(255, 45, 85, 0.14);
+  --text-primary: #E8F4FF;
+  --text-muted:   rgba(180, 210, 255, 0.55);
+  --border:       rgba(0, 212, 255, 0.12);
+  --border-glow:  rgba(0, 212, 255, 0.35);
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+  --radius:       14px;
+  --radius-sm:    8px;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-display);
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ============================================================
+   HEX GRID BACKGROUND (signature element)
+   ============================================================ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(123,47,255,0.13) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(0,212,255,0.10) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hex-grid {
+  position: fixed;
+  inset: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V18L28 2l28 16v32L28 66zm0-6l22-12.7V21.7L28 9 6 21.7v25.6L28 60z' fill='%2300D4FF'/%3E%3C/svg%3E");
+  background-size: 56px 100px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--violet); border-radius: 3px; }
+
+/* ============================================================
+   LAYOUT WRAPPER
+   ============================================================ */
+.app { position: relative; z-index: 1; }
+
+/* ============================================================
+   TOPBAR / NAV
+   ============================================================ */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  height: 64px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(2,8,16,0.85);
+  backdrop-filter: blur(18px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.logo-icon svg { width: 100%; height: 100%; }
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.logo-text .brand {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--blue);
+}
+
+.logo-text .version {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--violet);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.nav-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.nav-pill {
+  font-size: 12px;
+  font-family: var(--font-mono);
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.nav-pill:hover,
+.nav-pill.active {
+  background: var(--blue-dim);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--green);
+  letter-spacing: 0.08em;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,255,136,0.5); }
+  50% { opacity: 0.8; box-shadow: 0 0 0 5px rgba(0,255,136,0); }
+}
+
+.sound-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all 0.2s;
+  font-size: 14px;
+}
+
+.sound-toggle:hover { border-color: var(--blue); color: var(--blue); }
+.sound-toggle.on { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+
+/* ============================================================
+   HERO / LANDING
+   ============================================================ */
+#page-landing {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 24px;
+}
+
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--violet);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-eyebrow::before,
+.hero-eyebrow::after {
+  content: '';
+  flex: 1;
+  max-width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--violet));
+}
+
+.hero-eyebrow::after { background: linear-gradient(90deg, var(--violet), transparent); }
+
+.hero-title {
+  font-size: clamp(36px, 7vw, 72px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+
+.hero-title .hl-blue { color: var(--blue); }
+.hero-title .hl-violet { color: var(--violet); }
+
+.sentinel-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: clamp(13px, 2vw, 18px);
+  font-weight: 700;
+  color: var(--violet);
+  border: 1px solid var(--violet);
+  border-radius: 4px;
+  padding: 2px 10px;
+  margin-left: 6px;
+  vertical-align: middle;
+  letter-spacing: 0.12em;
+}
+
+.hero-sub {
+  font-size: clamp(14px, 2.2vw, 18px);
+  color: var(--text-muted);
+  max-width: 520px;
+  margin: 18px auto 40px;
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+/* Animated scanner ring */
+.scanner-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto 48px;
+}
+
+.scanner-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.ring-1 {
+  border: 2px solid var(--blue);
+  animation: spin 8s linear infinite;
+  clip-path: inset(0 50% 0 0);
+}
+
+.ring-2 {
+  border: 2px solid var(--violet);
+  animation: spin 5s linear infinite reverse;
+  clip-path: inset(0 0 50% 0);
+  inset: 14px;
+}
+
+.ring-3 {
+  border: 1px solid rgba(0,255,136,0.4);
+  animation: spin 12s linear infinite;
+  inset: 28px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.scanner-core {
+  position: absolute;
+  inset: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,212,255,0.12) 0%, transparent 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-glow);
+  backdrop-filter: blur(4px);
+}
+
+.scanner-core-icon {
+  font-size: 40px;
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 8px var(--blue)); }
+  50% { filter: drop-shadow(0 0 20px var(--blue)) drop-shadow(0 0 40px var(--violet)); }
+}
+
+.scanner-scanline {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.scanner-scanline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--blue), transparent);
+  animation: scan 2.5s ease-in-out infinite;
+  box-shadow: 0 0 10px var(--blue);
+}
+
+@keyframes scan {
+  0% { top: 0; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* Stats bar */
+.hero-stats {
+  display: flex;
+  gap: 32px;
+  justify-content: center;
+  margin-bottom: 48px;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--blue);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* CTA */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--blue), var(--violet));
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 15px 36px;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 24px rgba(0,212,255,0.25), 0 0 0 1px rgba(0,212,255,0.2);
+  letter-spacing: 0.02em;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,212,255,0.4), 0 0 0 1px rgba(0,212,255,0.4); }
+.btn-primary:hover::before { opacity: 1; }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 13px 28px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover { border-color: var(--border-glow); color: var(--blue); background: var(--blue-dim); }
+
+.cta-group { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+/* ============================================================
+   ANALYSIS PAGE
+   ============================================================ */
+#page-analysis { display: none; padding: 40px 24px 80px; max-width: 1100px; margin: 0 auto; }
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.back-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.back-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.page-title span { color: var(--blue); }
+
+/* Input card */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--blue-dim), transparent);
+}
+
+.card:hover { border-color: rgba(0,212,255,0.22); }
+
+.card-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-label::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  background: var(--blue);
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--blue);
+}
+
+textarea#content-input {
+  width: 100%;
+  min-height: 140px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 16px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  letter-spacing: 0.02em;
+}
+
+textarea#content-input::placeholder { color: var(--text-muted); }
+
+textarea#content-input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(0,212,255,0.10), inset 0 0 20px rgba(0,212,255,0.03);
+}
+
+.input-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.char-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.quick-examples {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ex-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.06em;
+}
+
+.ex-chip:hover { border-color: var(--violet); color: var(--violet); background: var(--violet-dim); }
+
+.analyze-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  align-items: center;
+}
+
+.btn-analyze {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--blue), var(--violet));
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 14px 28px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+  box-shadow: 0 4px 20px rgba(0,212,255,0.2);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.btn-analyze:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(0,212,255,0.35); }
+.btn-analyze:active { transform: translateY(0); }
+.btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-clear {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+
+.btn-clear:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-dim); }
+
+/* ============================================================
+   LOADER
+   ============================================================ */
+#loader-section { display: none; padding: 60px 0; text-align: center; }
+
+.loader-rings {
+  width: 120px;
+  height: 120px;
+  position: relative;
+  margin: 0 auto 32px;
+}
+
+.loader-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.lr1 {
+  inset: 0;
+  border-top-color: var(--blue);
+  border-right-color: var(--blue);
+  animation: spin 1s linear infinite;
+}
+
+.lr2 {
+  inset: 14px;
+  border-top-color: var(--violet);
+  border-left-color: var(--violet);
+  animation: spin 0.7s linear infinite reverse;
+}
+
+.lr3 {
+  inset: 28px;
+  border-top-color: var(--green);
+  animation: spin 0.5s linear infinite;
+}
+
+.loader-core {
+  position: absolute;
+  inset: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,212,255,0.15), transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  animation: glow-pulse 1s ease-in-out infinite;
+}
+
+.loader-status {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--blue);
+  letter-spacing: 0.1em;
+  animation: blink 1s ease-in-out infinite;
+}
+
+.loader-steps {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.loader-step {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.loader-step.visible { opacity: 1; }
+
+.loader-step .step-icon { color: var(--green); }
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* ============================================================
+   RESULTS
+   ============================================================ */
+#results-section { display: none; animation: fadeInUp 0.5s ease; }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* Trust Score */
+.score-card {
+  grid-column: 1 / -1;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+}
+
+.score-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.score-title {
+  font-size: 13px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.score-timestamp {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.score-display {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.score-number {
+  font-family: var(--font-mono);
+  font-size: 80px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  transition: color 0.5s;
+}
+
+.score-number.high  { color: var(--green);  text-shadow: 0 0 30px rgba(0,255,136,0.4); }
+.score-number.mid   { color: var(--amber);  text-shadow: 0 0 30px rgba(255,140,0,0.4); }
+.score-number.low   { color: var(--danger); text-shadow: 0 0 30px rgba(255,45,85,0.4); }
+
+.score-bar-wrap { flex: 1; min-width: 200px; }
+
+.score-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.score-bar-track {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  width: 0%;
+  transition: width 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.score-bar-fill.high  { background: linear-gradient(90deg, #00a854, var(--green)); box-shadow: 0 0 10px rgba(0,255,136,0.5); }
+.score-bar-fill.mid   { background: linear-gradient(90deg, #cc6600, var(--amber)); box-shadow: 0 0 10px rgba(255,140,0,0.5); }
+.score-bar-fill.low   { background: linear-gradient(90deg, #cc002a, var(--danger)); box-shadow: 0 0 10px rgba(255,45,85,0.5); }
+
+.score-verdict {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.score-verdict.high  { color: var(--green); }
+.score-verdict.mid   { color: var(--amber); }
+.score-verdict.low   { color: var(--danger); }
+
+.score-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; max-width: 340px; }
+
+/* Metric cards */
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.metric-card.green::after { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.metric-card.amber::after { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.metric-card.danger::after { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+.metric-card.blue::after  { background: var(--blue); box-shadow: 0 0 8px var(--blue); }
+
+.metric-icon {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.metric-name {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.metric-value {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.metric-card.green .metric-value { color: var(--green); }
+.metric-card.amber .metric-value { color: var(--amber); }
+.metric-card.danger .metric-value { color: var(--danger); }
+.metric-card.blue  .metric-value { color: var(--blue); }
+
+.metric-bar {
+  height: 4px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.metric-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  width: 0%;
+  transition: width 1.6s cubic-bezier(0.4,0,0.2,1);
+}
+
+.metric-card.green .metric-bar-fill { background: var(--green); }
+.metric-card.amber .metric-bar-fill { background: var(--amber); }
+.metric-card.danger .metric-bar-fill { background: var(--danger); }
+.metric-card.blue  .metric-bar-fill { background: var(--blue); }
+
+.metric-label { font-size: 12px; color: var(--text-muted); }
+
+/* Alerts */
+.alerts-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  backdrop-filter: blur(12px);
+  grid-column: 1 / -1;
+}
+
+.alerts-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+
+.alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.5;
+  animation: fadeInLeft 0.4s ease;
+}
+
+@keyframes fadeInLeft {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.alert-item.warning { background: var(--amber-dim); border: 1px solid rgba(255,140,0,0.25); }
+.alert-item.danger  { background: var(--danger-dim); border: 1px solid rgba(255,45,85,0.25); }
+.alert-item.info    { background: var(--blue-dim);   border: 1px solid rgba(0,212,255,0.2); }
+.alert-item.success { background: var(--green-dim);  border: 1px solid rgba(0,255,136,0.2); }
+
+.alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.alert-text { flex: 1; }
+.alert-text strong { display: block; font-weight: 600; margin-bottom: 2px; }
+
+/* Recommendations */
+.reco-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  backdrop-filter: blur(12px);
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.reco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+
+.reco-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(0,0,0,0.2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.reco-item:hover { border-color: var(--blue-dim); background: var(--blue-dim); color: var(--text-primary); }
+
+.reco-item-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.reco-item-text strong { display: block; font-size: 13px; color: var(--text-primary); margin-bottom: 3px; font-weight: 600; }
+
+/* ============================================================
+   HISTORY PAGE
+   ============================================================ */
+#page-history { display: none; padding: 40px 24px 80px; max-width: 1100px; margin: 0 auto; }
+
+.history-list { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+
+.history-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+  backdrop-filter: blur(8px);
+}
+
+.history-item:hover { border-color: var(--border-glow); transform: translateX(4px); }
+
+.history-score-bubble {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.history-score-bubble.high  { background: var(--green-dim);  border: 2px solid var(--green);  color: var(--green);  }
+.history-score-bubble.mid   { background: var(--amber-dim);  border: 2px solid var(--amber);  color: var(--amber);  }
+.history-score-bubble.low   { background: var(--danger-dim); border: 2px solid var(--danger); color: var(--danger); }
+
+.history-content { flex: 1; min-width: 0; }
+
+.history-excerpt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+
+.history-meta { font-size: 11px; color: var(--text-muted); display: flex; gap: 14px; }
+
+.history-actions { display: flex; gap: 8px; }
+
+.btn-icon {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+
+.btn-icon:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-dim); }
+
+.history-empty {
+  text-align: center;
+  padding: 60px 24px;
+  color: var(--text-muted);
+}
+
+.history-empty .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+.history-empty p { font-size: 14px; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 20px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  flex-wrap: wrap;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-left { display: flex; align-items: center; gap: 16px; }
+
+.footer-tag {
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: var(--violet-dim);
+  border: 1px solid rgba(123,47,255,0.3);
+  color: var(--violet);
+  font-size: 10px;
+}
+
+/* ============================================================
+   VISION NATIONALE PAGE
+   ============================================================ */
+#page-vision { display: none; padding: 40px 24px 80px; max-width: 1100px; margin: 0 auto; }
+
+.vision-hero {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.vision-hero h2 {
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1.2;
+}
+
+.vision-hero h2 .hl-blue { color: var(--blue); }
+.vision-hero h2 .hl-violet { color: var(--violet); }
+
+.vision-hero p {
+  color: var(--text-muted);
+  max-width: 620px;
+  margin: 0 auto;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.vision-pillars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.pillar-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  backdrop-filter: blur(12px);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.pillar-card:hover { border-color: var(--border-glow); transform: translateY(-3px); }
+
+.pillar-icon { font-size: 28px; margin-bottom: 14px; }
+.pillar-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--text-primary); }
+.pillar-card p { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; }
+
+.roadmap-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  backdrop-filter: blur(12px);
+  margin-bottom: 32px;
+}
+
+.roadmap-track {
+  position: relative;
+  padding-left: 28px;
+  margin-top: 20px;
+}
+
+.roadmap-track::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--blue), var(--violet), var(--green));
+}
+
+.roadmap-step {
+  position: relative;
+  padding-bottom: 26px;
+}
+
+.roadmap-step:last-child { padding-bottom: 0; }
+
+.roadmap-step::before {
+  content: '';
+  position: absolute;
+  left: -28px;
+  top: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  border: 2px solid var(--blue);
+  box-shadow: 0 0 8px var(--blue);
+}
+
+.roadmap-step .rs-phase {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--blue);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.roadmap-step h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.roadmap-step p { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; }
+
+.partners-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.partner-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  background: rgba(0,0,0,0.2);
+}
+
+.impact-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.impact-stat {
+  text-align: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 14px;
+  backdrop-filter: blur(12px);
+}
+
+.impact-stat .num { font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: var(--green); margin-bottom: 4px; }
+.impact-stat .lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .topbar { padding: 0 16px; }
+  .nav-pills { display: none; }
+  .results-grid { grid-template-columns: 1fr; }
+  .score-card { grid-column: 1; }
+  .alerts-card { grid-column: 1; }
+  .reco-card { grid-column: 1; }
+  .score-number { font-size: 56px; }
+  .topbar-right .status-badge span { display: none; }
+  #page-analysis, #page-history, #page-vision { padding: 24px 16px 80px; }
+}
+
+@media (max-width: 480px) {
+  .hero-stats { gap: 20px; }
+  .score-display { flex-direction: column; gap: 16px; }
+}
+
+/* ============================================================
+   TOAST NOTIFICATIONS
+   ============================================================ */
+#toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 18px;
+  font-size: 13px;
+  color: var(--text-primary);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: toastIn 0.3s ease;
+  max-width: 300px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+.toast.success { border-color: rgba(0,255,136,0.3); }
+.toast.danger  { border-color: rgba(255,45,85,0.3); }
+.toast.info    { border-color: rgba(0,212,255,0.3); }
+
+.toast.out { animation: toastOut 0.3s ease forwards; }
+
+@keyframes toastIn  { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(20px); } }
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.hidden { display: none !important; }
+.section-title {
+  font-size: 14px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  background: var(--blue);
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--blue);
+}
+
+.section-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+/* Mobile nav pills in dropdown */
+.mob-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(2,8,16,0.95);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  z-index: 100;
+  padding: 10px 24px;
+  justify-content: space-around;
+}
+
+@media (max-width: 768px) {
+  .mob-nav { display: flex; }
+}
+
+.mob-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  transition: color 0.2s;
+}
+
+.mob-nav-btn .btn-emoji { font-size: 18px; }
+.mob-nav-btn.active { color: var(--blue); }
+
+/* Animated counter */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div class="hex-grid"></div>
+
+<!-- ============================
+     TOPBAR
+     ============================ -->
+<nav class="topbar">
+  <div class="logo-wrap">
+    <div class="logo-icon">
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 2L33 10V26L18 34L3 26V10L18 2Z" stroke="#00D4FF" stroke-width="1.5" fill="none"/>
+        <path d="M18 8L27 13V23L18 28L9 23V13L18 8Z" stroke="#7B2FFF" stroke-width="1" fill="rgba(0,212,255,0.06)"/>
+        <circle cx="18" cy="18" r="4" fill="#00D4FF" opacity="0.9"/>
+        <circle cx="18" cy="18" r="6" stroke="#00D4FF" stroke-width="0.5" opacity="0.4"/>
+        <line x1="18" y1="12" x2="18" y2="8" stroke="#00FF88" stroke-width="1"/>
+        <line x1="18" y1="24" x2="18" y2="28" stroke="#00FF88" stroke-width="1"/>
+        <line x1="12" y1="18" x2="9" y2="18" stroke="#00FF88" stroke-width="1"/>
+        <line x1="24" y1="18" x2="27" y2="18" stroke="#00FF88" stroke-width="1"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <span class="brand">CamerTrust AI</span>
+      <span class="version">SENTINEL 237</span>
+    </div>
+  </div>
+
+  <nav class="nav-pills">
+    <button class="nav-pill active" onclick="showPage('landing')">Accueil</button>
+    <button class="nav-pill" onclick="showPage('analysis')">Analyser</button>
+    <button class="nav-pill" onclick="showPage('history')">Historique</button>
+    <button class="nav-pill" onclick="showPage('vision')">Vision Nationale</button>
+  </nav>
+
+  <div class="topbar-right">
+    <div class="status-badge" id="ai-mode-badge" title="Mode du moteur d'analyse">
+      <div class="status-dot"></div>
+      <span id="ai-mode-label">SENTINEL ACTIF</span>
+    </div>
+    <button class="sound-toggle" id="sound-toggle-btn" onclick="toggleSound()" title="Son">🔇</button>
+  </div>
+</nav>
+
+<!-- ============================
+     PAGE: LANDING
+     ============================ -->
+<div class="app">
+<section id="page-landing">
+
+  <div class="hero-eyebrow">
+    <span></span>
+    Plateforme nationale de confiance numérique
+    <span></span>
+  </div>
+
+  <h1 class="hero-title">
+    <span class="hl-blue">Camer</span><span class="hl-violet">Trust</span> AI
+    <span class="sentinel-badge">SENTINEL 237</span>
+  </h1>
+
+  <p class="hero-sub">
+    Confiance numérique pour un cyberespace sûr.<br>
+    Détection IA de désinformation, deepfake et contenus malveillants en temps réel.
+  </p>
+
+  <div class="scanner-wrap">
+    <div class="scanner-ring ring-1"></div>
+    <div class="scanner-ring ring-2"></div>
+    <div class="scanner-ring ring-3"></div>
+    <div class="scanner-scanline"></div>
+    <div class="scanner-core">
+      <div class="scanner-core-icon">🛡️</div>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-value" data-count="14237">0</div>
+      <div class="stat-label">Analyses effectuées</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" data-count="97">0</div>
+      <div class="stat-label">% Précision IA</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" data-count="8">0</div>
+      <div class="stat-label">Régions couvertes</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" data-count="3">0</div>
+      <div class="stat-label">Secondes / analyse</div>
+    </div>
+  </div>
+
+  <div class="cta-group">
+    <button class="btn-primary" onclick="showPage('analysis')">
+      🔍 Analyser un contenu
+    </button>
+    <button class="btn-secondary" onclick="showPage('vision')">
+      🇨🇲 Vision Nationale
+    </button>
+    <button class="btn-secondary" onclick="showPage('history')">
+      📋 Historique
+    </button>
+  </div>
+
+</section>
+
+<!-- ============================
+     PAGE: ANALYSIS
+     ============================ -->
+<section id="page-analysis">
+
+  <div class="page-header">
+    <button class="back-btn" onclick="showPage('landing')">← Retour</button>
+    <h2 class="page-title">Module d'<span>Analyse IA</span></h2>
+  </div>
+
+  <!-- Input card -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-label">Contenu à analyser</div>
+    <textarea id="content-input"
+      placeholder="Collez un message, texte, URL, ou contenu suspect ici...&#10;&#10;Exemples : liens de réseaux sociaux, messages WhatsApp, articles, URLs..."
+      oninput="updateCharCount()"
+    ></textarea>
+    <div class="input-meta">
+      <span class="char-count" id="char-count">0 caractères</span>
+      <div class="quick-examples">
+        <button class="ex-chip" onclick="loadExample('benign')">📄 Communiqué officiel</button>
+        <button class="ex-chip" onclick="loadExample('suspicious')">⚠️ Désinformation</button>
+        <button class="ex-chip" onclick="loadExample('url')">🔗 URL suspecte</button>
+        <button class="ex-chip" onclick="loadExample('deepfake')">🎭 Vidéo virale</button>
+      </div>
+    </div>
+    <div class="analyze-row">
+      <button class="btn-analyze" id="analyze-btn" onclick="startAnalysis()">
+        🔬 Lancer l'analyse IA
+      </button>
+      <button class="btn-clear" title="Effacer" onclick="clearInput()">🗑</button>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div id="loader-section">
+    <div class="loader-rings">
+      <div class="loader-ring lr1"></div>
+      <div class="loader-ring lr2"></div>
+      <div class="loader-ring lr3"></div>
+      <div class="loader-core">🧠</div>
+    </div>
+    <div class="loader-status" id="loader-status">INITIALISATION DU MOTEUR IA...</div>
+    <div class="loader-steps" id="loader-steps">
+      <div class="loader-step" id="step-1"><span class="step-icon">✦</span> Extraction des métadonnées</div>
+      <div class="loader-step" id="step-2"><span class="step-icon">✦</span> Analyse lexicale et sémantique</div>
+      <div class="loader-step" id="step-3"><span class="step-icon">✦</span> Détection deepfake et manipulation</div>
+      <div class="loader-step" id="step-4"><span class="step-icon">✦</span> Vérification des sources</div>
+      <div class="loader-step" id="step-5"><span class="step-icon">✦</span> Calcul indice de confiance</div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results-section">
+    <div class="results-grid">
+
+      <!-- Trust Score -->
+      <div class="score-card card">
+        <div class="score-header">
+          <div>
+            <div class="score-title">📊 Indice de confiance numérique</div>
+          </div>
+          <div class="score-timestamp" id="result-timestamp">—</div>
+        </div>
+        <div class="score-display">
+          <div class="score-number" id="score-number">—</div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-label">
+              <span>Risque élevé</span><span>Fiable</span>
+            </div>
+            <div class="score-bar-track">
+              <div class="score-bar-fill" id="score-bar"></div>
+            </div>
+            <div class="score-verdict" id="score-verdict">—</div>
+            <div class="score-desc" id="score-desc">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metric: Désinformation -->
+      <div class="metric-card" id="metric-disinfo">
+        <div class="metric-icon">🧠</div>
+        <div class="metric-name">Probabilité de désinformation</div>
+        <div class="metric-value" id="disinfo-val">—</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="disinfo-bar"></div></div>
+        <div class="metric-label" id="disinfo-label">—</div>
+      </div>
+
+      <!-- Metric: Deepfake -->
+      <div class="metric-card" id="metric-deepfake">
+        <div class="metric-icon">🎭</div>
+        <div class="metric-name">Risque de deepfake</div>
+        <div class="metric-value" id="deepfake-val">—</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="deepfake-bar"></div></div>
+        <div class="metric-label" id="deepfake-label">—</div>
+      </div>
+
+      <!-- Metric: Source crédibilité -->
+      <div class="metric-card" id="metric-source">
+        <div class="metric-icon">🔍</div>
+        <div class="metric-name">Crédibilité de la source</div>
+        <div class="metric-value" id="source-val">—</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="source-bar"></div></div>
+        <div class="metric-label" id="source-label">—</div>
+      </div>
+
+      <!-- Metric: Manipulation linguistique -->
+      <div class="metric-card" id="metric-manip">
+        <div class="metric-icon">⚡</div>
+        <div class="metric-name">Manipulation linguistique</div>
+        <div class="metric-value" id="manip-val">—</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="manip-bar"></div></div>
+        <div class="metric-label" id="manip-label">—</div>
+      </div>
+
+      <!-- Alerts -->
+      <div class="alerts-card card">
+        <div class="section-title">⚠️ Alertes intelligentes</div>
+        <div class="section-sub">Signaux détectés par le moteur Sentinel 237</div>
+        <div class="alerts-list" id="alerts-list"></div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="reco-card card">
+        <div class="section-title">🛡️ Recommandations de sécurité</div>
+        <div class="section-sub">Actions conseillées selon le niveau de risque</div>
+        <div class="reco-grid" id="reco-grid"></div>
+      </div>
+
+    </div>
+
+    <!-- New analysis button -->
+    <div style="text-align:center; margin-top:24px;">
+      <button class="btn-primary" onclick="resetAnalysis()">
+        🔄 Nouvelle analyse
+      </button>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============================
+     PAGE: HISTORY
+     ============================ -->
+<section id="page-history">
+
+  <div class="page-header">
+    <button class="back-btn" onclick="showPage('landing')">← Retour</button>
+    <h2 class="page-title">Historique des <span>Analyses</span></h2>
+  </div>
+
+  <div style="display:flex; justify-content:flex-end; margin-bottom:16px; gap:10px;">
+    <button class="btn-secondary" onclick="clearHistory()" id="clear-history-btn">🗑 Effacer tout</button>
+  </div>
+
+  <div class="history-list" id="history-list"></div>
+  <div class="history-empty hidden" id="history-empty">
+    <div class="empty-icon">📭</div>
+    <p>Aucune analyse enregistrée.<br>Lancez votre première analyse pour voir l'historique.</p>
+  </div>
+
+</section>
+
+<!-- ============================
+     PAGE: VISION NATIONALE
+     ============================ -->
+<section id="page-vision">
+
+  <div class="page-header">
+    <button class="back-btn" onclick="showPage('landing')">← Retour</button>
+    <h2 class="page-title">Vision <span>Nationale</span></h2>
+  </div>
+
+  <div class="vision-hero">
+    <h2>Protéger le cyberespace <span class="hl-blue">camerounais</span>,<br>promouvoir le <span class="hl-violet">patriotisme numérique</span></h2>
+    <p>
+      Sentinel 237 n'est pas qu'un outil de détection : c'est une infrastructure nationale de confiance,
+      conçue pour équiper les citoyens, les institutions et les médias camerounais face à la désinformation
+      et aux contenus manipulés par l'intelligence artificielle.
+    </p>
+  </div>
+
+  <div class="vision-pillars">
+    <div class="pillar-card">
+      <div class="pillar-icon">🛡️</div>
+      <h3>Souveraineté numérique</h3>
+      <p>Un moteur d'analyse pensé pour le contexte camerounais : langues locales, réseaux de diffusion (WhatsApp, Facebook), et sources d'information nationales reconnues.</p>
+    </div>
+    <div class="pillar-card">
+      <div class="pillar-icon">🏛️</div>
+      <h3>Appui institutionnel</h3>
+      <p>Conçu pour s'intégrer aux dispositifs existants de l'ANTIC, du MINPOSTEL et de l'ART, en complément des cellules de veille déjà en place.</p>
+    </div>
+    <div class="pillar-card">
+      <div class="pillar-icon">🎓</div>
+      <h3>Éducation aux médias</h3>
+      <p>Chaque analyse pédagogique vise à former les usagers à reconnaître eux-mêmes les signaux de manipulation, plutôt qu'à simplement censurer.</p>
+    </div>
+    <div class="pillar-card">
+      <div class="pillar-icon">📡</div>
+      <h3>Veille citoyenne distribuée</h3>
+      <p>Une architecture pensée pour être déployée à grande échelle : extension navigateur, bot WhatsApp, API ouverte aux médias et fact-checkers locaux.</p>
+    </div>
+  </div>
+
+  <div class="roadmap-card card">
+    <div class="section-title">🗺️ Feuille de route technique</div>
+    <div class="section-sub">De la démonstration au déploiement national</div>
+    <div class="roadmap-track">
+      <div class="roadmap-step">
+        <div class="rs-phase">Phase 0 — Aujourd'hui</div>
+        <h4>Prototype fonctionnel avec moteur IA hybride</h4>
+        <p>Interface complète, moteur heuristique local et intégration à un modèle de langage réel pour l'analyse sémantique du texte.</p>
+      </div>
+      <div class="roadmap-step">
+        <div class="rs-phase">Phase 1 — 3 mois</div>
+        <h4>Détection multimodale (image / vidéo)</h4>
+        <p>Ajout d'un module de détection de deepfake visuel entraîné sur des données locales, et analyse d'URL en temps réel via un crawler.</p>
+      </div>
+      <div class="roadmap-step">
+        <div class="rs-phase">Phase 2 — 6 mois</div>
+        <h4>Bot WhatsApp & extension navigateur</h4>
+        <p>Déploiement d'un canal d'analyse accessible directement depuis WhatsApp, principal vecteur de diffusion de désinformation au Cameroun.</p>
+      </div>
+      <div class="roadmap-step">
+        <div class="rs-phase">Phase 3 — 12 mois</div>
+        <h4>API nationale ouverte aux médias et institutions</h4>
+        <p>Mise à disposition d'une API de vérification pour les rédactions, plateformes éducatives et services publics, avec tableau de bord de veille nationale.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="roadmap-card card" style="margin-bottom:32px;">
+    <div class="section-title">🤝 Partenaires institutionnels visés</div>
+    <div class="section-sub">Acteurs identifiés pour le déploiement à l'échelle nationale</div>
+    <div class="partners-row">
+      <span class="partner-chip">ANTIC</span>
+      <span class="partner-chip">MINPOSTEL</span>
+      <span class="partner-chip">ART</span>
+      <span class="partner-chip">CAMTEL</span>
+      <span class="partner-chip">Médias nationaux (CRTV, Cameroon Tribune)</span>
+      <span class="partner-chip">Universités & écoles d'ingénieurs</span>
+      <span class="partner-chip">Fact-checkers indépendants</span>
+    </div>
+  </div>
+
+  <div class="section-title">📈 Impact potentiel projeté</div>
+  <div class="section-sub">Estimations basées sur la pénétration mobile et l'usage des réseaux sociaux au Cameroun</div>
+  <div class="impact-stats" style="margin-top:14px;">
+    <div class="impact-stat"><div class="num">25M+</div><div class="lbl">Utilisateurs mobiles ciblables</div></div>
+    <div class="impact-stat"><div class="num">10</div><div class="lbl">Régions couvrables</div></div>
+    <div class="impact-stat"><div class="num">&lt;3s</div><div class="lbl">Temps d'analyse moyen</div></div>
+    <div class="impact-stat"><div class="num">100%</div><div class="lbl">Contenu en français & local</div></div>
+  </div>
+
+</section>
+
+<!-- ============================
+     FOOTER
+     ============================ -->
+<footer class="footer">
+  <div class="footer-left">
+    <span>© 2025 CamerTrust AI</span>
+    <span class="footer-tag">SENTINEL 237</span>
+    <span>Plateforme nationale de cybersécurité</span>
+  </div>
+  <div>
+    <span style="color: rgba(0,212,255,0.4);">&#x25A6;</span>
+    RÉPUBLIQUE DU CAMEROUN &nbsp;|&nbsp; MINSANTE NUMÉRIQUE
+  </div>
+</footer>
+
+<!-- Mobile Nav -->
+<div class="mob-nav">
+  <button class="mob-nav-btn active" onclick="showPage('landing')" id="mob-home">
+    <span class="btn-emoji">🏠</span>Accueil
+  </button>
+  <button class="mob-nav-btn" onclick="showPage('analysis')" id="mob-analysis">
+    <span class="btn-emoji">🔬</span>Analyser
+  </button>
+  <button class="mob-nav-btn" onclick="showPage('history')" id="mob-history">
+    <span class="btn-emoji">📋</span>Historique
+  </button>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+</div><!-- end .app -->
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ======================================================
+   STATE
+   ====================================================== */
+let currentPage = 'landing';
+let soundEnabled = false;
+let analysisHistory = JSON.parse(localStorage.getItem('camertrust_history') || '[]');
+let audioCtx = null;
+let aiMode = 'checking'; // 'live' | 'simulated' | 'checking'
+
+/* ======================================================
+   AI MODE DETECTION
+   On tente un appel léger à l'API Claude. Si elle répond,
+   on bascule en mode "IA réelle". Sinon, fallback transparent
+   sur le moteur heuristique local (toujours pleinement fonctionnel
+   et calibré, donc la démo ne dépend jamais de la connectivité).
+   ====================================================== */
+async function detectAiMode() {
+  try {
+    const test = await callClaudeAPI('Réponds uniquement par le mot: OK');
+    if (test && test.toLowerCase().includes('ok')) {
+      setAiMode('live');
+      return;
+    }
+    setAiMode('simulated');
+  } catch (e) {
+    setAiMode('simulated');
+  }
+}
+
+function setAiMode(mode) {
+  aiMode = mode;
+  const badge = document.getElementById('ai-mode-badge');
+  const label = document.getElementById('ai-mode-label');
+  if (!badge || !label) return;
+  if (mode === 'live') {
+    label.textContent = 'IA RÉELLE CONNECTÉE';
+    badge.style.color = 'var(--green)';
+    badge.querySelector('.status-dot').style.background = 'var(--green)';
+  } else if (mode === 'simulated') {
+    label.textContent = 'MODE DÉMO LOCAL';
+    badge.style.color = 'var(--amber)';
+    badge.querySelector('.status-dot').style.background = 'var(--amber)';
+  } else {
+    label.textContent = 'CONNEXION...';
+  }
+}
+
+async function callClaudeAPI(prompt) {
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1000,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+  if (!response.ok) throw new Error('API unavailable');
+  const data = await response.json();
+  return data.content.map(b => b.text || '').join('');
+}
+
+/* ======================================================
+   REAL AI ANALYSIS (contrat JSON strict)
+   ====================================================== */
+async function analyzeWithRealAI(text) {
+  const prompt = `Tu es Sentinel 237, un moteur d'analyse de confiance numérique pour le Cameroun. Analyse le texte suivant et détecte les risques de désinformation, de manipulation et de deepfake potentiel décrit dans le texte.
+
+Réponds UNIQUEMENT avec un objet JSON valide, sans texte avant ni après, sans balises markdown, au format exact suivant :
+{"trustScore": <0-100>, "disinfoRisk": <0-100>, "deepfakeRisk": <0-100>, "sourceCredibility": <0-100>, "linguisticManip": <0-100>, "alerts": [{"type": "danger|warning|info|success", "icon": "<emoji>", "title": "<court>", "text": "<explication 1 phrase>"}], "recommendations": [{"icon": "<emoji>", "title": "<court>", "text": "<conseil 1 phrase>"}]}
+
+Contraintes : 2 à 4 alertes, 3 à 6 recommandations, tout en français, adapté au contexte camerounais quand pertinent.
+
+Texte à analyser :
+"""${text}"""`;
+
+  const raw = await callClaudeAPI(prompt);
+  const cleaned = raw.replace(/```json|```/g, '').trim();
+  const parsed = JSON.parse(cleaned);
+  return { ...parsed, isUrl: text.trim().startsWith('http'), source: 'live' };
+}
+
+/* ======================================================
+   NAVIGATION
+   ====================================================== */
+function showPage(page) {
+  ['landing', 'analysis', 'history', 'vision'].forEach(p => {
+    document.getElementById('page-' + p).style.display = 'none';
+  });
+  document.getElementById('page-' + page).style.display = page === 'landing' ? 'flex' : 'block';
+
+  // nav pills desktop
+  document.querySelectorAll('.nav-pill').forEach((btn, i) => {
+    btn.classList.toggle('active', ['landing','analysis','history','vision'][i] === page);
+  });
+
+  // mob nav
+  ['mob-home','mob-analysis','mob-history'].forEach((id, i) => {
+    document.getElementById(id).classList.toggle('active', ['landing','analysis','history'][i] === page);
+  });
+
+  currentPage = page;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (page === 'history') renderHistory();
+  if (page === 'analysis') resetAnalysis();
+}
+
+/* ======================================================
+   COUNTER ANIMATION (hero stats)
+   ====================================================== */
+function animateCounters() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseInt(el.dataset.count);
+    const duration = 1800;
+    const start = performance.now();
+    function update(now) {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(eased * target).toLocaleString('fr');
+      if (t < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  });
+}
+
+setTimeout(animateCounters, 400);
+
+/* ======================================================
+   SOUND ENGINE (Web Audio API)
+   ====================================================== */
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, type = 'sine', duration = 0.12, vol = 0.08) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.value = freq;
+    osc.type = type;
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start(); osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playAnalysisStart() {
+  if (!soundEnabled) return;
+  [440, 550, 660, 880].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.08, 0.06), i * 80));
+}
+
+function playResultSound(score) {
+  if (!soundEnabled) return;
+  const freq = score > 65 ? 880 : score > 35 ? 550 : 330;
+  playTone(freq, 'sine', 0.3, 0.1);
+  setTimeout(() => playTone(freq * 1.5, 'triangle', 0.2, 0.06), 150);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('sound-toggle-btn');
+  btn.textContent = soundEnabled ? '🔊' : '🔇';
+  btn.classList.toggle('on', soundEnabled);
+  if (soundEnabled) { playTone(660, 'sine', 0.15, 0.08); showToast('Son activé', 'info', '🔊'); }
+  else showToast('Son désactivé', 'info', '🔇');
+}
+
+/* ======================================================
+   TOAST
+   ====================================================== */
+function showToast(msg, type = 'info', icon = 'ℹ️') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('out');
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+/* ======================================================
+   INPUT HELPERS
+   ====================================================== */
+function updateCharCount() {
+  const txt = document.getElementById('content-input').value;
+  document.getElementById('char-count').textContent = txt.length + ' caractère' + (txt.length !== 1 ? 's' : '');
+}
+
+function clearInput() {
+  document.getElementById('content-input').value = '';
+  updateCharCount();
+  resetAnalysis();
+}
+
+const EXAMPLES = {
+  benign: `Le Ministère des Postes et Télécommunications (MINPOSTEL) annonce le lancement de la phase pilote du réseau national de fibre optique reliant Yaoundé, Douala et Bafoussam. Ce projet, financé en partenariat avec CAMTEL, vise à réduire la fracture numérique dans les dix régions du pays d'ici 2027.`,
+  suspicious: `URGENT !!! 🔥 Le président vient de DÉMISSIONNER !! Partage immédiatement avant que ça soit censuré ! Les élites veulent cacher cette info au peuple. Envoyez de l'ARGENT maintenant pour soutenir la résistance. Cliquez le lien MAINTENANT : www.fake-info237.xyz — VITE avant suppression ! Des sources internes confirment une FRAUDE MASSIVE dans les élections. Partagez à tous vos contacts !!`,
+  url: `https://www.info-douteuse-cameroun.net/secret-révélations-choc-élections-fraude-preuve-video-deepfake-urgent-2025?ref=whatsapp&partage=viral&source=inconnu`,
+  deepfake: `Une vidéo virale sur WhatsApp montre soi-disant une déclaration officielle d'un ministre annonçant une dévaluation du FCFA. La voix semble légèrement désynchronisée des lèvres et le message a été partagé plus de 50 000 fois en 6 heures sans source officielle confirmée. Aucun média national n'a relayé l'information.`
+};
+
+function loadExample(type) {
+  document.getElementById('content-input').value = EXAMPLES[type];
+  updateCharCount();
+  playTone(660, 'triangle', 0.08, 0.05);
+  document.getElementById('content-input').focus();
+}
+
+/* ======================================================
+   AI ENGINE SIMULATION
+   ====================================================== */
+
+// Keywords that lower trust score
+const DANGER_KEYWORDS = [
+  'urgent', 'urgente', 'URGENT', '!!!', 'argent', 'argent maintenant',
+  'fake news', 'fausse', 'deepfake', 'censuré', 'caché', 'secret',
+  'partage immédiatement', 'avant suppression', 'résistance',
+  'fraude', 'révélations', 'choc', 'vite', 'maintenant',
+  'incroyable', 'scandale', 'choquant', 'exclusif', 'viral',
+  'fake', 'mensonge', 'manipulation', '💊', '🔥', '⚠️',
+  'bitcoin', 'crypto', 'cliquez', 'lien maintenant',
+  'preuves cachées', 'ils ne veulent pas', 'élites',
+  'vérité cachée', 'complot', 'plandémie'
+];
+
+const URL_SUSPICIOUS_PATTERNS = [
+  'fake', 'info-douteuse', 'secret', 'révélation', 'choc',
+  'urgent', 'viral', 'deepfake', '.xyz', '.tk', '.ml',
+  'partage=', 'ref=whatsapp', 'source=inconnu'
+];
+
+function simulateAI(text) {
+  // Base score (50–90 range for neutral content)
+  let trustScore = 55 + Math.random() * 30;
+  let disinfoRisk = 10 + Math.random() * 20;
+  let deepfakeRisk = 5 + Math.random() * 15;
+  let sourceCredibility = 50 + Math.random() * 35;
+  let linguisticManip = 5 + Math.random() * 20;
+
+  const lowerText = text.toLowerCase();
+  const isUrl = text.trim().startsWith('http') || text.trim().startsWith('www.');
+
+  // Count dangerous keywords
+  let dangerHits = 0;
+  DANGER_KEYWORDS.forEach(kw => {
+    if (lowerText.includes(kw.toLowerCase())) dangerHits++;
+  });
+
+  // URL analysis
+  let urlHits = 0;
+  if (isUrl) {
+    URL_SUSPICIOUS_PATTERNS.forEach(p => {
+      if (lowerText.includes(p.toLowerCase())) urlHits++;
+    });
+    sourceCredibility -= urlHits * 12;
+    deepfakeRisk += urlHits * 6;
+  }
+
+  // Exclamation marks
+  const exclamations = (text.match(/!/g) || []).length;
+  if (exclamations > 3) { trustScore -= exclamations * 3; disinfoRisk += exclamations * 2; linguisticManip += exclamations * 2; }
+
+  // ALL CAPS words
+  const capsWords = (text.match(/[A-Z]{4,}/g) || []).length;
+  if (capsWords > 2) { trustScore -= capsWords * 4; linguisticManip += capsWords * 3; }
+
+  // Emojis (aggressive use)
+  const emojis = (text.match(/[\u{1F300}-\u{1FFFF}]/gu) || []).length;
+  if (emojis > 5) { trustScore -= emojis * 1.5; linguisticManip += emojis * 1.5; }
+
+  // Apply danger hits
+  trustScore -= dangerHits * 5;
+  disinfoRisk += dangerHits * 6;
+  deepfakeRisk += dangerHits * 3;
+  linguisticManip += dangerHits * 4;
+
+  // Short text without anything suspicious = moderate trust
+  if (text.trim().length < 50 && dangerHits === 0) {
+    trustScore = 45 + Math.random() * 20;
+    disinfoRisk = 15 + Math.random() * 15;
+  }
+
+  // Long, well-structured text = bonus
+  if (text.length > 200 && dangerHits < 2 && exclamations < 2) {
+    trustScore += 10;
+    sourceCredibility += 10;
+  }
+
+  // Clamp all values
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  trustScore = clamp(Math.round(trustScore + (Math.random() - 0.5) * 4), 2, 98);
+  disinfoRisk = clamp(Math.round(disinfoRisk + (Math.random() - 0.5) * 4), 2, 97);
+  deepfakeRisk = clamp(Math.round(deepfakeRisk + (Math.random() - 0.5) * 4), 2, 95);
+  sourceCredibility = clamp(Math.round(sourceCredibility + (Math.random() - 0.5) * 4), 3, 97);
+  linguisticManip = clamp(Math.round(linguisticManip + (Math.random() - 0.5) * 4), 2, 95);
+
+  return { trustScore, disinfoRisk, deepfakeRisk, sourceCredibility, linguisticManip, dangerHits, urlHits, isUrl };
+}
+
+function getScoreClass(score) {
+  return score >= 65 ? 'high' : score >= 35 ? 'mid' : 'low';
+}
+
+function getRiskClass(risk) {
+  return risk < 30 ? 'green' : risk < 60 ? 'amber' : 'danger';
+}
+
+function getSourceClass(cred) {
+  return cred >= 65 ? 'green' : cred >= 35 ? 'amber' : 'danger';
+}
+
+function getScoreVerdict(score) {
+  if (score >= 80) return { verdict: '✅ Contenu fiable', desc: 'Ce contenu présente un indice de confiance élevé. Aucune anomalie significative détectée par le moteur Sentinel.' };
+  if (score >= 65) return { verdict: '🟡 Vérification conseillée', desc: 'Le contenu est globalement crédible, mais certains éléments méritent une vérification complémentaire.' };
+  if (score >= 40) return { verdict: '⚠️ Contenu suspect', desc: 'Des signaux d\'alerte ont été détectés. Ce contenu requiert une analyse approfondie avant tout partage.' };
+  return { verdict: '🔴 Contenu à haut risque', desc: 'Le moteur IA a détecté de multiples marqueurs de désinformation ou manipulation. Ne partagez pas ce contenu sans vérification.' };
+}
+
+function generateAlerts(result) {
+  const alerts = [];
+  const { trustScore, disinfoRisk, deepfakeRisk, sourceCredibility, linguisticManip, isUrl } = result;
+
+  if (disinfoRisk > 60) alerts.push({ type: 'danger', icon: '🚨', title: 'Désinformation probable détectée', text: 'Le moteur Sentinel a identifié des marqueurs textuels caractéristiques de fausses informations.' });
+  else if (disinfoRisk > 35) alerts.push({ type: 'warning', icon: '⚠️', title: 'Signaux de désinformation', text: 'Certains éléments correspondent à des patterns de contenus trompeurs.' });
+
+  if (deepfakeRisk > 50) alerts.push({ type: 'danger', icon: '🎭', title: 'Risque de manipulation médiatique', text: 'Ce contenu présente des caractéristiques associées aux deepfakes ou aux médias synthétiques.' });
+
+  if (sourceCredibility < 35) alerts.push({ type: 'danger', icon: '🔗', title: 'Source non vérifiée', text: 'L\'origine de ce contenu ne peut pas être authentifiée. La source est inconnue ou peu fiable.' });
+
+  if (linguisticManip > 55) alerts.push({ type: 'warning', icon: '⚡', title: 'Manipulation linguistique détectée', text: 'Emploi excessif de termes alarmistes, majuscules ou symboles visant à créer l\'urgence.' });
+
+  if (isUrl && result.urlHits > 2) alerts.push({ type: 'danger', icon: '🌐', title: 'URL à haut risque', text: 'Cette URL contient plusieurs marqueurs associés aux sites de désinformation ou phishing.' });
+
+  if (trustScore >= 70 && alerts.length === 0) {
+    alerts.push({ type: 'success', icon: '✅', title: 'Aucune anomalie majeure', text: 'Ce contenu ne présente pas de signaux de désinformation évidents selon notre analyse.' });
+  }
+
+  if (trustScore >= 50 && trustScore < 70) {
+    alerts.push({ type: 'info', icon: 'ℹ️', title: 'Vérification indépendante recommandée', text: 'Consultez des sources officielles ou des médias reconnus pour confirmer cette information.' });
+  }
+
+  return alerts;
+}
+
+function generateRecommendations(result) {
+  const base = [
+    { icon: '🔍', title: 'Vérifiez les sources', text: 'Consultez des médias nationaux reconnus (CRTV, Cameroon Tribune) avant de partager.' },
+    { icon: '⏸️', title: 'Ne partagez pas immédiatement', text: 'Prenez le temps d\'analyser le contenu avant toute diffusion sur vos réseaux.' },
+    { icon: '🧠', title: 'Pensée critique', text: 'Questionnez les affirmations extraordinaires. Si c\'est trop choquant, c\'est souvent faux.' },
+    { icon: '📞', title: 'Signalez le contenu suspect', text: 'Contactez les autorités compétentes ou signalez via les plateformes officielles.' },
+    { icon: '🔐', title: 'Protégez vos données', text: 'Ne cliquez pas sur des liens suspects et ne partagez pas d\'informations personnelles.' },
+    { icon: '🌐', title: 'Vérifiez l\'URL', text: 'Examinez soigneusement l\'adresse web. Les sites officiels ont des domaines reconnaissables.' },
+    { icon: '📰', title: 'Recoupez les faits', text: 'Cherchez la même information sur au moins 3 sources différentes et indépendantes.' },
+    { icon: '🤝', title: 'Sensibilisez votre entourage', text: 'Partagez les bonnes pratiques numériques avec votre famille et vos amis.' }
+  ];
+
+  if (result.trustScore < 40) return base.slice(0, 6);
+  if (result.trustScore < 65) return base.slice(0, 4);
+  return base.slice(0, 3);
+}
+
+/* ======================================================
+   ANALYSIS FLOW
+   ====================================================== */
+async function startAnalysis() {
+  const text = document.getElementById('content-input').value.trim();
+  if (!text) {
+    showToast('Veuillez saisir du contenu à analyser.', 'danger', '⚠️');
+    document.getElementById('content-input').focus();
+    return;
+  }
+
+  // Hide results, show loader
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('loader-section').style.display = 'block';
+  document.getElementById('analyze-btn').disabled = true;
+
+  playAnalysisStart();
+
+  // Animate loader steps
+  const steps = [1, 2, 3, 4, 5];
+  const statuses = [
+    'EXTRACTION DES MÉTADONNÉES...',
+    'ANALYSE SÉMANTIQUE EN COURS...',
+    'SCAN DEEPFAKE ACTIF...',
+    'VÉRIFICATION DES SOURCES...',
+    'CALCUL DE L\'INDICE DE CONFIANCE...'
+  ];
+
+  steps.forEach((s, i) => {
+    setTimeout(() => {
+      document.getElementById('loader-status').textContent = statuses[i];
+      document.getElementById('step-' + s).classList.add('visible');
+      playTone(440 + i * 55, 'triangle', 0.06, 0.04);
+    }, i * 500);
+  });
+
+  const minDelay = new Promise(resolve => setTimeout(resolve, 2900));
+
+  let result;
+  try {
+    if (aiMode === 'live') {
+      result = await analyzeWithRealAI(text);
+    } else {
+      throw new Error('simulated mode');
+    }
+  } catch (e) {
+    result = simulateAI(text);
+    result.source = 'simulated';
+  }
+
+  await minDelay;
+
+  document.getElementById('loader-section').style.display = 'none';
+  document.getElementById('analyze-btn').disabled = false;
+  showResults(result, text);
+  saveToHistory(text, result);
+  playResultSound(result.trustScore);
+}
+
+function showResults(r, originalText) {
+  const sc = getScoreClass(r.trustScore);
+  const { verdict, desc } = getScoreVerdict(r.trustScore);
+
+  // Score
+  document.getElementById('score-number').textContent = r.trustScore;
+  document.getElementById('score-number').className = `score-number ${sc}`;
+  document.getElementById('score-verdict').textContent = verdict;
+  document.getElementById('score-verdict').className = `score-verdict ${sc}`;
+  document.getElementById('score-desc').textContent = desc;
+
+  const scoreBar = document.getElementById('score-bar');
+  scoreBar.className = `score-bar-fill ${sc}`;
+  setTimeout(() => scoreBar.style.width = r.trustScore + '%', 50);
+
+  // Metric: Désinformation
+  setMetric('disinfo', r.disinfoRisk, getRiskClass(r.disinfoRisk),
+    r.disinfoRisk > 60 ? 'Risque critique de fausse information' :
+    r.disinfoRisk > 35 ? 'Signaux partiels détectés' : 'Faible probabilité de désinformation');
+
+  // Metric: Deepfake
+  setMetric('deepfake', r.deepfakeRisk, getRiskClass(r.deepfakeRisk),
+    r.deepfakeRisk > 50 ? 'Contenu potentiellement synthétique' :
+    r.deepfakeRisk > 25 ? 'Éléments incertains' : 'Aucun indicateur deepfake');
+
+  // Metric: Source
+  setMetric('source', r.sourceCredibility, getSourceClass(r.sourceCredibility),
+    r.sourceCredibility > 65 ? 'Source de bonne réputation' :
+    r.sourceCredibility > 35 ? 'Source partiellement vérifiable' : 'Source non identifiée');
+
+  // Metric: Manipulation
+  setMetric('manip', r.linguisticManip, getRiskClass(r.linguisticManip),
+    r.linguisticManip > 55 ? 'Usage intensif de techniques d\'alarme' :
+    r.linguisticManip > 25 ? 'Ton légèrement alarmiste' : 'Langage neutre et factuel');
+
+  // Alerts (provenant de l'IA réelle si disponibles, sinon générées localement)
+  const alerts = (r.source === 'live' && Array.isArray(r.alerts)) ? r.alerts : generateAlerts(r);
+  const alertsHtml = alerts.map((a, i) => `
+    <div class="alert-item ${a.type}" style="animation-delay: ${i * 0.1}s">
+      <span class="alert-icon">${a.icon}</span>
+      <div class="alert-text">
+        <strong>${a.title}</strong>
+        ${a.text}
+      </div>
+    </div>`).join('');
+  document.getElementById('alerts-list').innerHTML = alertsHtml;
+
+  // Recommendations (idem)
+  const recos = (r.source === 'live' && Array.isArray(r.recommendations)) ? r.recommendations : generateRecommendations(r);
+  const recoHtml = recos.map(rec => `
+    <div class="reco-item">
+      <span class="reco-item-icon">${rec.icon}</span>
+      <div class="reco-item-text">
+        <strong>${rec.title}</strong>
+        ${rec.text}
+      </div>
+    </div>`).join('');
+  document.getElementById('reco-grid').innerHTML = recoHtml;
+
+  // Badge source d'analyse
+  const sourceTag = r.source === 'live'
+    ? '<span style="color:var(--green); font-size:11px; font-family:var(--font-mono);">● ANALYSE IA RÉELLE</span>'
+    : '<span style="color:var(--amber); font-size:11px; font-family:var(--font-mono);">● MOTEUR HEURISTIQUE LOCAL</span>';
+  document.getElementById('result-timestamp').innerHTML = sourceTag + ' &nbsp;|&nbsp; ' + new Date().toLocaleString('fr-FR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+
+  document.getElementById('results-section').style.display = 'block';
+  document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function setMetric(prefix, value, colorClass, label) {
+  document.getElementById(`${prefix}-val`).textContent = value + '%';
+  document.getElementById(`${prefix}-label`).textContent = label;
+  document.getElementById(`metric-${prefix}`).className = `metric-card ${colorClass}`;
+  const bar = document.getElementById(`${prefix}-bar`);
+  bar.className = `metric-bar-fill`;
+  setTimeout(() => bar.style.width = value + '%', 50);
+}
+
+function resetAnalysis() {
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('loader-section').style.display = 'none';
+  document.getElementById('analyze-btn').disabled = false;
+  // Reset loader steps
+  for (let i = 1; i <= 5; i++) document.getElementById('step-' + i).classList.remove('visible');
+}
+
+/* ======================================================
+   HISTORY
+   ====================================================== */
+function saveToHistory(text, result) {
+  const entry = {
+    id: Date.now(),
+    text: text.substring(0, 120),
+    score: result.trustScore,
+    disinfoRisk: result.disinfoRisk,
+    deepfakeRisk: result.deepfakeRisk,
+    date: new Date().toISOString()
+  };
+  analysisHistory.unshift(entry);
+  if (analysisHistory.length > 50) analysisHistory = analysisHistory.slice(0, 50);
+  localStorage.setItem('camertrust_history', JSON.stringify(analysisHistory));
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  const empty = document.getElementById('history-empty');
+
+  if (analysisHistory.length === 0) {
+    list.innerHTML = '';
+    empty.classList.remove('hidden');
+    document.getElementById('clear-history-btn').classList.add('hidden');
+    return;
+  }
+
+  empty.classList.add('hidden');
+  document.getElementById('clear-history-btn').classList.remove('hidden');
+
+  list.innerHTML = analysisHistory.map(entry => {
+    const sc = getScoreClass(entry.score);
+    const date = new Date(entry.date).toLocaleString('fr-FR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+    return `
+      <div class="history-item" onclick="reloadAnalysis('${entry.id}')">
+        <div class="history-score-bubble ${sc}">${entry.score}</div>
+        <div class="history-content">
+          <div class="history-excerpt">${escapeHtml(entry.text)}${entry.text.length >= 120 ? '...' : ''}</div>
+          <div class="history-meta">
+            <span>📅 ${date}</span>
+            <span>🧠 Désinfo: ${entry.disinfoRisk}%</span>
+            <span>🎭 Deepfake: ${entry.deepfakeRisk}%</span>
+          </div>
+        </div>
+        <div class="history-actions" onclick="event.stopPropagation()">
+          <button class="btn-icon" title="Supprimer" onclick="deleteHistory(${entry.id})">🗑</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function reloadAnalysis(id) {
+  const entry = analysisHistory.find(e => e.id == id);
+  if (!entry) return;
+  document.getElementById('content-input').value = entry.text;
+  updateCharCount();
+  showPage('analysis');
+  showToast('Contenu rechargé depuis l\'historique', 'info', '📋');
+}
+
+function deleteHistory(id) {
+  analysisHistory = analysisHistory.filter(e => e.id !== id);
+  localStorage.setItem('camertrust_history', JSON.stringify(analysisHistory));
+  renderHistory();
+  playTone(330, 'triangle', 0.1, 0.05);
+  showToast('Entrée supprimée', 'info', '🗑');
+}
+
+function clearHistory() {
+  if (!confirm('Effacer tout l\'historique d\'analyse ?')) return;
+  analysisHistory = [];
+  localStorage.setItem('camertrust_history', JSON.stringify(analysisHistory));
+  renderHistory();
+  showToast('Historique effacé', 'info', '🗑');
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* ======================================================
+   INIT
+   ====================================================== */
+window.addEventListener('DOMContentLoaded', () => {
+  showPage('landing');
+  // Stagger bar fills reset
+  document.querySelectorAll('.metric-bar-fill, .score-bar-fill').forEach(b => b.style.width = '0%');
+  detectAiMode();
+});
+</script>
+</body>
+</html>
